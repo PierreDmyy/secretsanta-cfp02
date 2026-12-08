@@ -467,7 +467,7 @@ function close(){$('#ov').classList.remove('on');if(CUR==='lobby')renderLobby()}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on')&&!$('#roll'))close()});
 function show(s){CUR=s;for(const m of ['setup','lobby','links','player'])$('#'+m).hidden=m!==s;$('#meter').hidden=s!=='lobby';({setup:renderSetup,lobby:renderLobby,links:renderLinks,player:renderPlayer})[s]();scrollTo(0,0)}
 function route(){const h=location.hash.slice(1);$('#ov').classList.remove('on');$('#show').classList.remove('on');endStory();ME=h?dec(h):null;if(ME){show('player');return story()}
-  if(h==='coulisses'){show(S.pairs&&S.players.length&&S.players.every(p=>S.pairs[p.id])?'links':'setup');return adminGate()}
+  if(h==='coulisses'){show(S.pairs&&S.players.length&&S.players.every(p=>S.pairs[p.id])?'links':'setup');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return adminGate()}
   show(S.pairs&&S.players.length&&S.players.every(p=>S.pairs[p.id])?'links':'setup');
   if(h.startsWith('g'))$('#err').textContent='Ce lien secret est incomplet. Recopie-le en entier depuis le message reçu.'}
 addEventListener('hashchange',route);

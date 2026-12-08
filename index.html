@@ -287,15 +287,18 @@ function enc(o){const b=new TextEncoder().encode(JSON.stringify(o));let s=0,h=''
 function dec(code){if(!/^g(?:[0-9a-f]{2}){3,}$/.test(code))return null;const n=(code.length-1)/2-1,b=new Uint8Array(n);let s=0;
   for(let i=0;i<n;i++){b[i]=mix(parseInt(code.substr(1+i*2,2),16),i);s=(s*31+b[i])&255}
   if(s!==parseInt(code.slice(-2),16))return null;try{const o=JSON.parse(new TextDecoder().decode(b));return o&&typeof o.g==='string'&&typeof o.t==='string'?o:null}catch(e){return null}}
-const SITE='https://claude.ai/artifact/C8fqZss3GET4WvxBFPqNNE';
-const defBase=()=>location.protocol==='file:'||/claude|anthropic/.test(location.hostname)?SITE:location.origin+location.pathname;
-const link=p=>(S.base||defBase()).split('#')[0]+'#'+enc({g:p.name,t:P(S.pairs[p.id]).name,b:S.budget,d:S.date});
-const msgTxt=p=>`Salut ${p.name} ! Voici ton lien secret pour le Secret Santa du CFP02 : ${link(p)}\nOuvre-le quand tu veux pour découvrir à qui tu offres un cadeau. Ne le partage avec personne !`;
-function renderLinks(){S.sent=S.sent||{};$('#base').value=S.base||defBase();
+const SITE='https://pierredmyy.github.io/secretsanta-cfp02/';
+const defBase=()=>/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?location.origin+location.pathname:SITE;
+/* always an absolute https address, or the link opens a web search instead of the site */
+const cleanBase=v=>{v=String(v||'').trim().split('#')[0];if(!v)return'';if(!/^https?:\/\//i.test(v))v='https://'+v.replace(/^\/+/,'');try{const u=new URL(v);return /\./.test(u.hostname)||u.hostname==='localhost'?u.href:''}catch(e){return''}};
+const base=()=>cleanBase(S.base)||defBase();
+const link=p=>base()+'#'+enc({g:p.name,t:P(S.pairs[p.id]).name,b:S.budget,d:S.date});
+const msgTxt=p=>`Salut ${p.name} ! Voici ton lien secret pour le Secret Santa du CFP02 :\n\n${link(p)}\n\nOuvre-le quand tu veux pour découvrir à qui tu offres un cadeau. Ne le partage avec personne !`;
+function renderLinks(){S.sent=S.sent||{};$('#base').value=base();
   const sent=S.players.filter(p=>S.sent[p.id]).length;
   $('#linfo').innerHTML=(S.budget?`<span>Budget : ${esc(S.budget)} €</span>`:'')+(S.date?`<span>Échange : ${esc(fmtDate(S.date))}</span>`:'')+`<span>${sent} / ${S.players.length} liens copiés</span>`;
   $('#llist').innerHTML=S.players.map(p=>`<div class="msg">${av(p,40)}<div><b>${esc(p.name)}</b>${S.sent[p.id]?'<span style="color:#8ff0c0">Lien copié</span>':'<span style="color:var(--mute)">Pas encore envoyé</span>'}</div><button class="btn gold sm" data-copy="msg" data-id="${p.id}">Copier le message</button><button class="btn ghost sm" data-copy="url" data-id="${p.id}">Lien seul</button></div>`).join('')}
-$('#base').oninput=e=>{S.base=e.target.value.trim();save()};$('#base').onchange=()=>renderLinks();
+$('#base').oninput=e=>{S.base=e.target.value.trim();save()};$('#base').onchange=e=>{const c=cleanBase(e.target.value);S.base=c&&c!==defBase()?c:'';save();if(!c&&e.target.value.trim())modal(`<h3>Adresse non valide</h3><p>Colle une adresse complète qui commence par https://. J'ai remis l'adresse par défaut.</p><div class="row"><button class="btn green" data-x>OK</button></div>`);renderLinks()};
 function fallback(s){modal(`<h3>Copie ce texte</h3><textarea id="cp" readonly style="margin-top:12px">${esc(s)}</textarea><div class="row"><button class="btn green" data-x>Fermer</button></div>`);const t=$('#cp');t.focus();t.select()}
 $('#llist').onclick=e=>{const b=e.target.closest('[data-copy]');if(!b)return;const p=P(b.dataset.id),s=b.dataset.copy==='msg'?msgTxt(p):link(p);
   S.sent[p.id]=true;save();const ok=()=>{b.textContent='Copié !';blip();setTimeout(renderLinks,1100)};

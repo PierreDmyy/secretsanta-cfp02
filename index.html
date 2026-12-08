@@ -134,6 +134,12 @@ label{font-weight:900;font-size:14px;color:var(--mute);display:block;margin:0 0 
 .adm{width:100%;border-collapse:collapse;margin-top:14px;text-align:left;font-size:17px}
 .adm td,.adm th{padding:8px 10px;border-bottom:1px solid var(--line)}.adm th{color:var(--mute);font-size:13px}.adm td:nth-child(2){color:var(--gold);width:1.5em}
 .logo{cursor:default;user-select:none;-webkit-user-select:none}
+.shuf{position:absolute;inset:9vh 0 0;background:radial-gradient(100% 70% at 50% 35%,#22408c,#060b1f)}
+.sstage{position:absolute;inset:3vh 4vw 34vh}
+.mystery{position:absolute;left:50%;top:50%;width:clamp(120px,22vw,190px);transform:translate(-50%,-50%);animation:popc .7s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes popc{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
+.mystery svg{width:100%;height:auto;display:block}
+.mystery span{position:absolute;left:0;right:0;top:50%;text-align:center;font-family:"Lilita One",sans-serif;font-size:clamp(40px,7vw,64px);color:#fff;text-shadow:0 3px 0 #7a4b00}
 .troupe{margin-top:48px}
 .thead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:10px}
 .thead p{margin:6px 0 0;color:var(--mute)}
@@ -360,16 +366,21 @@ function reveal(g,t,b,d,shared){
 /* ---------- secret links: each pair is scrambled inside that player's own link (no server needed) ---------- */
 const K='cfp02-ho-ho-ho-secret-santa';
 const mix=(x,i)=>x^K.charCodeAt(i%K.length)^((i*37+11)&255);
-function enc(o){const b=new TextEncoder().encode(JSON.stringify(o));let s=0,h='';b.forEach((x,i)=>{s=(s*31+x)&255;h+=mix(x,i).toString(16).padStart(2,'0')});return 'g'+h+s.toString(16).padStart(2,'0')}
-function dec(code){if(!/^g(?:[0-9a-f]{2}){3,}$/.test(code))return null;const n=(code.length-1)/2-1,b=new Uint8Array(n);let s=0;
-  for(let i=0;i<n;i++){b[i]=mix(parseInt(code.substr(1+i*2,2),16),i);s=(s*31+b[i])&255}
-  if(s!==parseInt(code.slice(-2),16))return null;try{const o=JSON.parse(new TextDecoder().decode(b));return o&&typeof o.g==='string'&&typeof o.t==='string'?o:null}catch(e){return null}}
+/* links: 'h' + base64url (shorter); old 'g' + hex links still open */
+const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return Uint8Array.from(atob(t),c=>c.charCodeAt(0))};
+function enc(o){const b=new TextEncoder().encode(JSON.stringify(o)),x=new Uint8Array(b.length+1);let s=0;b.forEach((v,i)=>{s=(s*31+v)&255;x[i]=mix(v,i)});x[b.length]=s;return 'h'+b64(x)}
+function dec(code){let x;
+  if(/^g(?:[0-9a-f]{2}){3,}$/.test(code))x=Uint8Array.from(code.slice(1).match(/../g),h=>parseInt(h,16));
+  else if(/^h[A-Za-z0-9_-]{4,}$/.test(code)){try{x=unb64(code.slice(1))}catch(e){return null}}else return null;
+  const n=x.length-1,b=new Uint8Array(n);let s=0;for(let i=0;i<n;i++){b[i]=mix(x[i],i);s=(s*31+b[i])&255}
+  if(s!==x[n])return null;try{const o=JSON.parse(new TextDecoder().decode(b));return o&&typeof o.g==='string'&&typeof o.t==='string'?o:null}catch(e){return null}}
 const SITE='https://pierredmyy.github.io/secretsanta-cfp02/';
 const defBase=()=>/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?location.origin+location.pathname:SITE;
 /* always an absolute https address, or the link opens a web search instead of the site */
 const cleanBase=v=>{v=String(v||'').trim().split('#')[0];if(!v)return'';if(!/^https?:\/\//i.test(v))v='https://'+v.replace(/^\/+/,'');try{const u=new URL(v);return /\./.test(u.hostname)||u.hostname==='localhost'?u.href:''}catch(e){return''}};
 const base=()=>cleanBase(S.base)||defBase();
-const link=p=>base()+'#'+enc({g:p.name,t:P(S.pairs[p.id]).name,b:S.budget,d:S.date,c:S.code,n:S.drawNo,ts:S.drawTs});
+const link=p=>base()+'#'+enc({g:p.name,t:P(S.pairs[p.id]).name,b:S.budget,d:S.date,c:S.code,n:S.drawNo,ts:S.drawTs,p:S.players.map(x=>x.name)});
 const msgTxt=p=>`Salut ${p.name} ! Voici ton lien secret pour le Secret Santa du CFP02 :\n\n${link(p)}\n\nOuvre-le quand tu veux pour découvrir à qui tu offres un cadeau. Ne le partage avec personne !`;
 function renderLinks(){S.sent=S.sent||{};$('#base').value=base();
   $('#lcert').innerHTML=S.code?certHTML(S.drawNo,S.drawTs,S.code)+'<button class="btn gold" id="replay">Rejouer le mélange sur grand écran</button>':'';
@@ -404,24 +415,37 @@ function story(){const o=ME,ph=PHOTOS.slice().sort(()=>Math.random()-.5);
   cScenes=[{t:'Il était une fois, au CFP02…'},
     {ph:ph[0],t:'Dans un village perdu sous la neige, une troupe de Pères Noël préparait la mission la plus secrète de l\'année.'},
     {mont:ph.slice(1,6),t:'Ils étaient tous là. Chacun avait glissé son nom dans la grande hotte magique.'},
-    {ph:ph[6],t:o.c?`Le grand mélange a eu lieu devant tout le monde. Tirage n°${o.n}, code ${o.c}.`:'Le grand mélange a eu lieu devant tout le monde.'},
+    {shuf:true,t:o.c?`Le grand mélange, devant tout le monde ! Tirage n°${o.n}, code ${o.c}.`:'Le grand mélange, devant tout le monde !'},
     {ph:ph[7],t:'Les noms ont été secoués, mélangés, ensorcelés… jusqu\'à ce que chaque lutin reçoive sa mission.'},
     {ph:ph[8],t:`Une seule de ces missions porte ton nom, ${o.g}.`},
     {ph:ph[9],end:true,t:'Personne d\'autre ne doit la connaître. Es-tu prêt·e ?'}];
   cIdx=-1;cine.innerHTML=`<div class="cstart"><div class="kicker">Message secret pour</div><h2>${esc(o.g)}</h2><button class="btn gold" id="cgo" style="min-height:60px;font-size:20px;padding:0 34px">Lancer l'histoire</button><button class="btn ghost sm" id="cskip0">Passer l'intro</button></div>`;
   cine.classList.add('on');$('#cgo').focus()}
-function cNext(){clearTimeout(cTimer);cIdx++;const sc=cScenes[cIdx];if(!sc)return;
+function cNext(){clearTimeout(cTimer);clearAnim();cIdx++;const sc=cScenes[cIdx];if(!sc)return;
   cine.querySelectorAll('.cbg').forEach(o=>{o.classList.remove('on');setTimeout(()=>o.remove(),1300)});
-  if(sc.ph||sc.mont){const bg=document.createElement('div');bg.className='cbg';
-    bg.innerHTML=sc.ph?`<img class="blur" src="${sc.ph}" alt=""><img class="fg" src="${sc.ph}" alt="">`:`<div class="mont">${sc.mont.map((src,i)=>`<img src="${src}" alt="" style="--i:${i};--r:${[-12,-5,1,6,12][i]}deg">`).join('')}</div>`;
-    cine.prepend(bg);requestAnimationFrame(()=>requestAnimationFrame(()=>bg.classList.add('on')))}
+  if(sc.ph||sc.mont||sc.shuf){const bg=document.createElement('div');bg.className='cbg';
+    bg.innerHTML=sc.shuf?'<div class="shuf"><div class="sstage"></div></div>':sc.ph?`<img class="blur" src="${sc.ph}" alt=""><img class="fg" src="${sc.ph}" alt="">`:`<div class="mont">${sc.mont.map((src,i)=>`<img src="${src}" alt="" style="--i:${i};--r:${[-12,-5,1,6,12][i]}deg">`).join('')}</div>`;
+    cine.prepend(bg);requestAnimationFrame(()=>requestAnimationFrame(()=>bg.classList.add('on')));if(sc.shuf)shufAnim(bg.querySelector('.sstage'),ME.p)}
   tone([392,440,494,523,587,659,784][cIdx%7],1.4,0,.07,'sine');tone([196,220,247,262,294,330,392][cIdx%7],1.6,.05,.05,'sine');
   type(sc.t,()=>{if(sc.end){$('#cskip')?.remove();$('.chint')?.remove();$('#ctext').insertAdjacentHTML('beforeend','<div style="margin-top:22px"><button class="btn gold" id="cmission" style="min-height:60px;font-size:20px;padding:0 34px">Découvrir ma mission</button></div>');$('#cmission').focus()}
-    else cTimer=setTimeout(cNext,sc.mont?6500:5000)})}
+    else cTimer=setTimeout(cNext,sc.shuf?7000:sc.mont?6500:5000)})}
 function type(txt,done){const el=$('#ctext');clearInterval(typing);el.textContent='';let i=0;
   if(reduce){el.textContent=txt;return done()}
   typing=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i%3===0)tone(1400,.02,0,.015,'square');if(i>=txt.length){clearInterval(typing);typing=null;done()}},60)}
-function endStory(){clearTimeout(cTimer);clearInterval(typing);typing=null;cIdx=-1;cine.classList.remove('on');cine.innerHTML=''}
+/* the player's own replay of the shuffle: everyone's gift flies around, then one mystery gift is left */
+let cAnim=[];const clearAnim=()=>{cAnim.forEach(clearTimeout);cAnim=[]};
+function shufAnim(st,names){const list=(Array.isArray(names)&&names.length?names.map(String):Array(10).fill('')).slice(0,40);
+  const mystery=()=>{const m=document.createElement('div');m.className='mystery';m.innerHTML=gift('#ffc93c')+'<span>?</span>';st.appendChild(m);tone(784,.6,0,.1);tone(1047,.6,.12,.08)};
+  if(reduce)return mystery();
+  const toks=list.map((n,i)=>{const d=document.createElement('div');d.className='tok';d.innerHTML=gift(COLORS[i%COLORS.length])+(n?`<b>${esc(n)}</b>`:'');st.appendChild(d);return d});
+  const place=mode=>{const W=st.clientWidth,H=st.clientHeight,tw=toks[0].offsetWidth,th=toks[0].offsetHeight;
+    toks.forEach(t=>{let x=W/2-tw/2,y=H/2-th/2,r=0,sc=.2;if(mode==='rand'){x=rnd(Math.max(1,W-tw));y=rnd(Math.max(1,H-th));r=rnd(50)-25;sc=1}
+      t.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${sc})`;t.style.opacity=mode==='rand'?1:0})};
+  place('center');let k=0;
+  const tick=()=>{place('rand');if(k%2===0)tone(260+rnd(500),.05,0,.04,'square');
+    if(++k<16)cAnim.push(setTimeout(tick,280+k*10));else cAnim.push(setTimeout(()=>{place('center');cAnim.push(setTimeout(mystery,550))},350))};
+  cAnim.push(setTimeout(tick,500))}
+function endStory(){clearAnim();clearTimeout(cTimer);clearInterval(typing);typing=null;cIdx=-1;cine.classList.remove('on');cine.innerHTML=''}
 cine.addEventListener('click',e=>{const id=e.target.id;
   if(id==='cskip'||id==='cskip0')return endStory();
   if(id==='cgo'){cine.innerHTML='<div class="ctext" id="ctext"></div><button class="btn ghost sm cskip" id="cskip">Passer</button><div class="chint">Touche l\'écran pour avancer</div>';return cNext()}

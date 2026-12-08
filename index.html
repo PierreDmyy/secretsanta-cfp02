@@ -117,8 +117,11 @@ label{font-weight:900;font-size:14px;color:var(--mute);display:block;margin:0 0 
 .cine::before,.cine::after{content:"";position:absolute;left:0;right:0;height:9vh;background:#000;z-index:3}
 .cine::before{top:0}.cine::after{bottom:0}
 .cbg{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}.cbg.on{opacity:1}
-.cbg>img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;animation:kb 9s ease-out forwards}
-@keyframes kb{from{transform:scale(1.18) translate(2%,3%)}}
+.cbg>img{position:absolute;inset:0;width:100%;height:100%}
+.cbg>.blur{object-fit:cover;filter:blur(28px) brightness(.45);transform:scale(1.15)}
+/* whole photo, never cropped: faces stay visible on any screen shape */
+.cbg>.fg{object-fit:contain;padding:9vh 0 0;animation:kb 12s ease-out forwards}
+@keyframes kb{from{transform:scale(1.06)}}
 .cbg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.15),transparent 30%,rgba(0,0,0,.88) 78%)}
 .mont{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#2a4a9a,#05091c)}
 .mont img{grid-area:1/1;width:clamp(110px,21vw,220px);aspect-ratio:3/4;object-fit:cover;object-position:50% 15%;border:6px solid #fff;border-bottom-width:22px;border-radius:4px;box-shadow:0 14px 30px rgba(0,0,0,.6);transform:translate(calc((var(--i) - 2)*min(15vw,150px)),-8vh) rotate(var(--r));animation:fly .9s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--i)*.28s)}
@@ -407,21 +410,21 @@ function story(){const o=ME,ph=PHOTOS.slice().sort(()=>Math.random()-.5);
 function cNext(){clearTimeout(cTimer);cIdx++;const sc=cScenes[cIdx];if(!sc)return;
   cine.querySelectorAll('.cbg').forEach(o=>{o.classList.remove('on');setTimeout(()=>o.remove(),1300)});
   if(sc.ph||sc.mont){const bg=document.createElement('div');bg.className='cbg';
-    bg.innerHTML=sc.ph?`<img src="${sc.ph}" alt="">`:`<div class="mont">${sc.mont.map((src,i)=>`<img src="${src}" alt="" style="--i:${i};--r:${[-12,-5,1,6,12][i]}deg">`).join('')}</div>`;
+    bg.innerHTML=sc.ph?`<img class="blur" src="${sc.ph}" alt=""><img class="fg" src="${sc.ph}" alt="">`:`<div class="mont">${sc.mont.map((src,i)=>`<img src="${src}" alt="" style="--i:${i};--r:${[-12,-5,1,6,12][i]}deg">`).join('')}</div>`;
     cine.prepend(bg);requestAnimationFrame(()=>requestAnimationFrame(()=>bg.classList.add('on')))}
   tone([392,440,494,523,587,659,784][cIdx%7],1.4,0,.07,'sine');tone([196,220,247,262,294,330,392][cIdx%7],1.6,.05,.05,'sine');
   type(sc.t,()=>{if(sc.end){$('#cskip')?.remove();$('.chint')?.remove();$('#ctext').insertAdjacentHTML('beforeend','<div style="margin-top:22px"><button class="btn gold" id="cmission" style="min-height:60px;font-size:20px;padding:0 34px">Découvrir ma mission</button></div>');$('#cmission').focus()}
-    else cTimer=setTimeout(cNext,sc.mont?3400:2600)})}
+    else cTimer=setTimeout(cNext,sc.mont?6500:5000)})}
 function type(txt,done){const el=$('#ctext');clearInterval(typing);el.textContent='';let i=0;
   if(reduce){el.textContent=txt;return done()}
-  typing=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i%3===0)tone(1400,.02,0,.015,'square');if(i>=txt.length){clearInterval(typing);typing=null;done()}},34)}
+  typing=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i%3===0)tone(1400,.02,0,.015,'square');if(i>=txt.length){clearInterval(typing);typing=null;done()}},60)}
 function endStory(){clearTimeout(cTimer);clearInterval(typing);typing=null;cIdx=-1;cine.classList.remove('on');cine.innerHTML=''}
 cine.addEventListener('click',e=>{const id=e.target.id;
   if(id==='cskip'||id==='cskip0')return endStory();
   if(id==='cgo'){cine.innerHTML='<div class="ctext" id="ctext"></div><button class="btn ghost sm cskip" id="cskip">Passer</button><div class="chint">Touche l\'écran pour avancer</div>';return cNext()}
   if(id==='cmission'){endStory();return $('#popen').click()}
   const sc=cScenes[cIdx];if(cIdx<0||!sc||sc.end)return;
-  if(typing){clearInterval(typing);typing=null;$('#ctext').textContent=sc.t;cTimer=setTimeout(cNext,2600)}else cNext()});
+  if(typing){clearInterval(typing);typing=null;$('#ctext').textContent=sc.t;cTimer=setTimeout(cNext,5000)}else cNext()});
 addEventListener('keydown',e=>{if(cine.classList.contains('on')&&e.key==='Escape')endStory()});
 $('#pstory').onclick=()=>story();
 

@@ -131,6 +131,9 @@ label{font-weight:900;font-size:14px;color:var(--mute);display:block;margin:0 0 
 .chint{position:absolute;bottom:calc(9vh - 34px);left:0;right:0;z-index:5;text-align:center;font-size:13px;color:#cfd8ff;opacity:.8}
 .cstart{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:16px;background:radial-gradient(circle,#1b2f6b,#000 75%)}
 .cstart h2{font-size:clamp(46px,11vw,96px);color:var(--gold);text-shadow:0 6px 0 #7a4b00}
+.adm{width:100%;border-collapse:collapse;margin-top:14px;text-align:left;font-size:17px}
+.adm td,.adm th{padding:8px 10px;border-bottom:1px solid var(--line)}.adm th{color:var(--mute);font-size:13px}.adm td:nth-child(2){color:var(--gold);width:1.5em}
+.logo{cursor:default;user-select:none;-webkit-user-select:none}
 .troupe{margin-top:48px}
 .thead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:10px}
 .thead p{margin:6px 0 0;color:var(--mute)}
@@ -190,7 +193,7 @@ label{font-weight:900;font-size:14px;color:var(--mute);display:block;margin:0 0 
   </main>
 
   <main id="links" hidden>
-    <div class="lobbyhead"><div><h2>Envoie les liens secrets</h2><p>Chaque joueur reçoit <b>son propre lien</b>. Il l'ouvre quand il veut, sur son téléphone, et découvre à qui il offre. Le tirage est caché dans le lien : même toi, tu ne le vois pas, donc tu peux jouer aussi.</p><div class="info" id="linfo"></div></div><figure class="santa sm"><img src="img/santa.jpg" alt="Le Père Noël du CFP02"><figcaption>Un lien par personne, en message privé !</figcaption></figure></div>
+    <div class="lobbyhead"><div><h2>Envoie les liens secrets</h2><p>Chaque joueur reçoit <b>son propre lien</b>. Il l'ouvre quand il veut, sur son téléphone, et découvre à qui il offre. Le tirage est caché dans le lien : personne ne peut le deviner en le lisant.</p><div class="info" id="linfo"></div></div><figure class="santa sm"><img src="img/santa.jpg" alt="Le Père Noël du CFP02"><figcaption>Un lien par personne, en message privé !</figcaption></figure></div>
     <div class="certrow" id="lcert"></div>
     <section class="panel stack-y">
       <div><label for="base">Adresse publique du site</label><input id="base" inputmode="url" autocomplete="off" spellcheck="false">
@@ -428,6 +431,28 @@ cine.addEventListener('click',e=>{const id=e.target.id;
 addEventListener('keydown',e=>{if(cine.classList.contains('on')&&e.key==='Escape')endStory()});
 $('#pstory').onclick=()=>story();
 
+/* ---------- secret admin: tap the logo 5 times quickly, or open #coulisses ---------- */
+let taps=0,tapT=0;
+$('.logo').addEventListener('click',()=>{const n=Date.now();taps=n-tapT<800?taps+1:1;tapT=n;if(taps>=5){taps=0;adminGate()}});
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ss-cfp02|'+t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+function adminGate(){const first=!S.pin;
+  modal(`<h2>Coulisses</h2><p>${first?'Choisis un code secret pour protéger l\'espace admin (4 caractères minimum).':'Entre ton code secret.'}</p><form id="pinf" style="margin-top:16px"><input id="pin" type="password" autocomplete="off" aria-label="Code secret"><p class="err" id="pinerr"></p><div class="row"><button type="button" class="btn ghost" data-x>Annuler</button><button class="btn gold">${first?'Créer le code':'Entrer'}</button></div></form>`);
+  $('#pin').focus();
+  $('#pinf').onsubmit=async e=>{e.preventDefault();const v=$('#pin').value;if(v.length<4){$('#pinerr').textContent='4 caractères minimum.';return}
+    let h;try{h=await sha(v)}catch(err){h='plain:'+v}
+    if(first){S.pin=h;save()}else if(h!==S.pin){$('#pinerr').textContent='Code incorrect.';tone(150,.3,0,.1,'sawtooth');return}
+    admin()}}
+function admin(){const ok=S.pairs&&S.players.length&&S.players.every(p=>S.pairs[p.id]);
+  const rows=ok?S.players.map(p=>`<tr><td>${esc(p.name)}</td><td aria-hidden="true">→</td><td><b>${esc(P(S.pairs[p.id]).name)}</b></td></tr>`).join(''):'';
+  modal(`<h2>Qui a tiré qui</h2>${ok&&S.code?`<p>Tirage n°${esc(S.drawNo)} · code <b>${esc(S.code)}</b></p>`:''}
+  ${ok?`<table class="adm"><thead><tr><th>Offre un cadeau</th><th></th><th>À</th></tr></thead><tbody>${rows}</tbody></table>`:'<p>Aucun tirage enregistré sur cet appareil. Ouvre l\'admin sur l\'appareil qui a fait le tirage, ou décode un lien ci-dessous.</p>'}
+  <div style="margin-top:20px;text-align:left"><label for="declink">Décoder le lien d'un joueur</label><div class="row"><input id="declink" placeholder="Colle un lien secret" autocomplete="off"><button class="btn ghost sm" id="decgo" type="button">Voir</button></div><p id="decout" style="font-weight:900;margin:8px 0 0"></p></div>
+  <div class="row">${ok?'<button class="btn gold" id="admcopy">Copier la liste</button>':''}<button class="btn ghost" id="admpin">Changer le code</button><button class="btn green" data-x>Fermer</button></div>`);
+  $('#decgo').onclick=()=>{const v=$('#declink').value.trim(),o=dec(v.split('#').pop());$('#decout').textContent=o?`${o.g} offre un cadeau à ${o.t}${o.c?` (tirage n°${o.n}, code ${o.c})`:''}`:'Lien non reconnu.'};
+  if(ok)$('#admcopy').onclick=e=>{const t=(S.code?`Tirage n°${S.drawNo} · code ${S.code}\n`:'')+S.players.map(p=>`${p.name} → ${P(S.pairs[p.id]).name}`).join('\n');
+    try{navigator.clipboard.writeText(t).then(()=>{e.target.textContent='Copié !'},()=>fallback(t))}catch(err){fallback(t)}};
+  $('#admpin').onclick=()=>{S.pin='';save();adminGate()}}
+
 /* ---------- organiser tools ---------- */
 const confirmBox=(title,text,ok,fn)=>{modal(`<h2>${title}</h2><p>${text}</p><div class="row"><button class="btn ghost" data-x>Annuler</button><button class="btn" id="ok">${ok}</button></div>`);$('#ok').onclick=fn};
 const OLD='Attention : les liens déjà envoyés afficheront toujours l\'ancien tirage. Il faudra renvoyer les nouveaux liens à tout le monde, et le nouveau tirage aura un autre numéro et un autre code, visibles par tous.';
@@ -442,6 +467,7 @@ function close(){$('#ov').classList.remove('on');if(CUR==='lobby')renderLobby()}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on')&&!$('#roll'))close()});
 function show(s){CUR=s;for(const m of ['setup','lobby','links','player'])$('#'+m).hidden=m!==s;$('#meter').hidden=s!=='lobby';({setup:renderSetup,lobby:renderLobby,links:renderLinks,player:renderPlayer})[s]();scrollTo(0,0)}
 function route(){const h=location.hash.slice(1);$('#ov').classList.remove('on');$('#show').classList.remove('on');endStory();ME=h?dec(h):null;if(ME){show('player');return story()}
+  if(h==='coulisses'){show(S.pairs&&S.players.length&&S.players.every(p=>S.pairs[p.id])?'links':'setup');return adminGate()}
   show(S.pairs&&S.players.length&&S.players.every(p=>S.pairs[p.id])?'links':'setup');
   if(h.startsWith('g'))$('#err').textContent='Ce lien secret est incomplet. Recopie-le en entier depuis le message reçu.'}
 addEventListener('hashchange',route);

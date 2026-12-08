@@ -99,6 +99,35 @@ label{font-weight:900;font-size:14px;color:var(--mute);display:block;margin:0 0 
 .msg{background:#0d1840;border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .msg div{flex:1 1 220px;font-size:14px}
 .msg b{display:block;font-size:16px}
+.show{position:fixed;inset:0;z-index:55;display:none;flex-direction:column;align-items:center;padding:max(3vh,16px) 16px;background:radial-gradient(100% 70% at 50% 30%,#22408c,#060b1f);text-align:center;overflow:hidden}
+.show.on{display:flex}.show.done{justify-content:center}.show.done .stage{display:none}
+.show h2{font-size:clamp(34px,6vw,64px);color:var(--gold);text-shadow:0 5px 0 #7a4b00}
+.show .sub{color:var(--mute);font-weight:900;font-size:clamp(16px,2.2vw,22px);margin:8px auto 0;max-width:46ch}
+.stage{position:relative;flex:1;width:min(1100px,100%);margin:12px 0}
+.tok{position:absolute;left:0;top:0;width:clamp(70px,9vw,110px);transition:transform .38s cubic-bezier(.5,1.6,.5,1),opacity .5s}
+.tok svg{width:100%;height:auto;display:block}
+.tok b{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:clamp(13px,1.6vw,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #000}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-family:"Lilita One",sans-serif;font-size:clamp(120px,30vw,280px);color:#fff;text-shadow:0 8px 0 var(--red-d);pointer-events:none}
+.cert{display:inline-block;background:#fff;color:#1a1a2e;border-radius:18px;padding:12px 22px;border:4px dashed var(--gold);font-weight:900;box-shadow:0 8px 0 #7a4b00;text-align:center}
+.cert .code{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:clamp(34px,7vw,58px);letter-spacing:3px;color:var(--red-d);line-height:1.1}
+.cert small{display:block;font-size:13px;color:#555}
+.certrow{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:0 0 22px}
+.cine{position:fixed;inset:0;z-index:45;background:#000;display:none;overflow:hidden;color:#fff;cursor:pointer}
+.cine.on{display:block}
+.cine::before,.cine::after{content:"";position:absolute;left:0;right:0;height:9vh;background:#000;z-index:3}
+.cine::before{top:0}.cine::after{bottom:0}
+.cbg{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}.cbg.on{opacity:1}
+.cbg>img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;animation:kb 9s ease-out forwards}
+@keyframes kb{from{transform:scale(1.18) translate(2%,3%)}}
+.cbg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.15),transparent 30%,rgba(0,0,0,.88) 78%)}
+.mont{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#2a4a9a,#05091c)}
+.mont img{grid-area:1/1;width:clamp(110px,21vw,220px);aspect-ratio:3/4;object-fit:cover;object-position:50% 15%;border:6px solid #fff;border-bottom-width:22px;border-radius:4px;box-shadow:0 14px 30px rgba(0,0,0,.6);transform:translate(calc((var(--i) - 2)*min(15vw,150px)),-8vh) rotate(var(--r));animation:fly .9s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--i)*.28s)}
+@keyframes fly{from{transform:translate(0,90vh) rotate(0)}}
+.ctext{position:absolute;left:0;right:0;bottom:13vh;z-index:4;padding:0 6vw;text-align:center;font-family:"Lilita One",sans-serif;font-size:clamp(26px,5vw,52px);line-height:1.15;text-shadow:0 3px 14px #000;text-wrap:balance;min-height:2.4em}
+.cskip{position:absolute;top:calc(9vh + 12px);right:16px;z-index:5}
+.chint{position:absolute;bottom:calc(9vh - 34px);left:0;right:0;z-index:5;text-align:center;font-size:13px;color:#cfd8ff;opacity:.8}
+.cstart{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:16px;background:radial-gradient(circle,#1b2f6b,#000 75%)}
+.cstart h2{font-size:clamp(46px,11vw,96px);color:var(--gold);text-shadow:0 6px 0 #7a4b00}
 .troupe{margin-top:48px}
 .thead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:10px}
 .thead p{margin:6px 0 0;color:var(--mute)}
@@ -159,6 +188,7 @@ label{font-weight:900;font-size:14px;color:var(--mute);display:block;margin:0 0 
 
   <main id="links" hidden>
     <div class="lobbyhead"><div><h2>Envoie les liens secrets</h2><p>Chaque joueur reçoit <b>son propre lien</b>. Il l'ouvre quand il veut, sur son téléphone, et découvre à qui il offre. Le tirage est caché dans le lien : même toi, tu ne le vois pas, donc tu peux jouer aussi.</p><div class="info" id="linfo"></div></div><figure class="santa sm"><img src="img/santa.jpg" alt="Le Père Noël du CFP02"><figcaption>Un lien par personne, en message privé !</figcaption></figure></div>
+    <div class="certrow" id="lcert"></div>
     <section class="panel stack-y">
       <div><label for="base">Adresse publique du site</label><input id="base" inputmode="url" autocomplete="off" spellcheck="false">
       <p class="hint">C'est le lien de partage de cette page. Si tu l'héberges ailleurs, colle ici sa nouvelle adresse : tous les liens se mettent à jour.</p></div>
@@ -177,8 +207,10 @@ label{font-weight:900;font-size:14px;color:var(--mute);display:block;margin:0 0 
       <h2 id="hi" style="margin-top:8px"></h2>
       <p style="font-size:17px;color:var(--mute)">Ton cadeau secret t'attend. Mets-toi à l'abri des regards, puis ouvre-le.</p>
       <div class="info" id="pinfo"></div>
+      <div id="pcert" style="margin-top:16px"></div>
       <div class="big" id="pgift" style="margin:18px 0 0"></div>
       <button class="btn gold go" id="popen">Ouvrir mon cadeau</button>
+      <button class="btn ghost sm" id="pstory" style="margin-top:14px">Revoir l'histoire</button>
       <p class="hint">Ce lien est à toi seul : ne le transfère pas. Tu peux le rouvrir quand tu veux pour revoir ton tirage.</p>
     </div>
     <figure class="santa"><img src="img/santa.jpg" alt="Le Père Noël du CFP02, cloche à la main, tire la langue dans la neige"><figcaption>Ho ho ho ! Prêt à découvrir ton tirage ?</figcaption></figure></div>
@@ -192,6 +224,8 @@ label{font-weight:900;font-size:14px;color:var(--mute);display:block;margin:0 0 
 </div>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true"><div class="panel modal" id="modal"></div></div>
+<div class="cine" id="cine" role="dialog" aria-modal="true" aria-label="Histoire"></div>
+<div class="show" id="show" role="dialog" aria-modal="true" aria-label="Le grand mélange"><h2 id="shT">Le grand mélange</h2><p class="sub" id="shS"></p><div class="stage" id="stage"><div class="count" id="count"></div></div><div id="shEnd"></div></div>
 <canvas id="fx"></canvas>
 
 <script>
@@ -249,15 +283,37 @@ $('#budget').oninput=e=>{S.budget=e.target.value;save()};$('#date').oninput=e=>{
 
 /* ---------- draw: one single loop, no one draws themselves, exclusions respected ---------- */
 function draw(){const ids=S.players.map(p=>p.id),bad=new Set(S.excl.flatMap(([a,b])=>[a+'>'+b,b+'>'+a]));
-  for(let t=0;t<20000;t++){const a=ids.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  for(let t=0;t<20000;t++){const a=ids.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}
     const m={};a.forEach((id,i)=>m[id]=a[(i+1)%a.length]);if(ids.every(id=>!bad.has(id+'>'+m[id])))return m}
   return null}
+const RA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function rnd(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
+const mkCode=()=>{let c='';for(let i=0;i<6;i++)c+=RA[rnd(RA.length)];return c.slice(0,3)+'-'+c.slice(3)};
+const fmtTs=ts=>new Date(+ts).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const certHTML=(n,ts,c)=>`<div class="cert">Tirage n°${esc(n)} · ${esc(fmtTs(ts))}<span class="code">${esc(c)}</span><small>Code du tirage : le même pour tout le monde</small></div>`;
 function runDraw(){const m=draw();if(!m){$('#err').textContent='Impossible de faire un tirage avec ces exclusions. Retires-en une.';show('setup');return}
-  S.pairs=m;S.opened={};save();
-  modal(`<div class="kicker">Le traîneau mélange les noms…</div><div class="roll disp" id="roll"></div>`);
-  const names=S.players.map(p=>p.name);let k=0;const t0=performance.now();
-  const spin=()=>{const el=$('#roll');if(!el)return;const e=performance.now()-t0;if(e<1800&&!reduce){el.textContent=names[k++%names.length];if(k%2)tone(300+Math.random()*500,.05,0,.05,'square');setTimeout(spin,40+e/25)}
-    else{el.textContent='Tirage terminé !';fanfare();burst();setTimeout(()=>{close();show('links')},1300)}};spin()}
+  S.pairs=m;S.opened={};S.sent={};S.drawNo=(S.drawNo||0)+1;S.drawTs=Date.now();S.code=mkCode();save();bigShow(true)}
+/* public shuffle show, made for a projector: countdown, gifts flying around, then the draw's code */
+function bigShow(fresh){const sh=$('#show'),st=$('#stage'),cnt=$('#count'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+  close();sh.classList.remove('done');sh.classList.add('on');$('#shEnd').innerHTML='';
+  $('#shT').textContent=fresh?'Le grand mélange':'Rediffusion du mélange';
+  $('#shS').textContent='Tout le monde regarde l\'écran : personne ne choisit, c\'est l\'ordinateur qui mélange au hasard !';
+  st.querySelectorAll('.tok').forEach(t=>t.remove());
+  const toks=S.players.map(p=>{const d=document.createElement('div');d.className='tok';d.innerHTML=gift(col(p))+`<b>${esc(p.name)}</b>`;st.appendChild(d);return d});
+  const place=mode=>{const W=st.clientWidth,H=st.clientHeight,tw=toks[0].offsetWidth,th=toks[0].offsetHeight,n=toks.length,cols=Math.max(1,Math.ceil(Math.sqrt(n*W/Math.max(H,1)))),rows=Math.ceil(n/cols);
+    toks.forEach((t,i)=>{let x=W/2-tw/2,y=H/2-th/2,r=0,sc=1;
+      if(mode==='grid'){x=(i%cols+.5)*W/cols-tw/2;y=(Math.floor(i/cols)+.5)*H/rows-th/2}
+      else if(mode==='rand'){x=rnd(Math.max(1,W-tw));y=rnd(Math.max(1,H-th));r=rnd(50)-25}else sc=.2;
+      t.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${sc})`;t.style.opacity=mode==='center'?0:1})};
+  place('grid');
+  (async()=>{if(!reduce){await wait(900);
+      for(const n of ['3','2','1']){cnt.textContent=n;tone(n==='1'?880:523,.25,0,.14);await wait(800)}cnt.textContent='';
+      const t0=performance.now();let k=0;while(performance.now()-t0<4500){place('rand');if(k++%2===0)tone(260+rnd(500),.06,0,.05,'square');await wait(240+(performance.now()-t0)/30)}
+      place('center');await wait(650)}
+    sh.classList.add('done');$('#shT').textContent='Tirage terminé !';
+    $('#shS').textContent='Retenez ce code : il s\'affichera sur le téléphone de chaque joueur. Si quelqu\'un a un autre code, c\'est que le tirage a été refait.';
+    $('#shEnd').innerHTML=`<div style="margin-top:22px">${certHTML(S.drawNo,S.drawTs,S.code)}</div><div style="margin-top:26px"><button class="btn green" id="shGo" style="min-height:60px;font-size:19px;padding:0 40px">Continuer</button></div>`;
+    fanfare();burst(200);$('#shGo').onclick=()=>{sh.classList.remove('on');show(CUR==='lobby'?'lobby':'links')};$('#shGo').focus()})()}
 $('#start').onclick=()=>{$('#err').textContent='';if(S.players.length<3)return;runDraw()};
 
 /* ---------- lobby ---------- */
@@ -307,9 +363,10 @@ const defBase=()=>/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?location.
 /* always an absolute https address, or the link opens a web search instead of the site */
 const cleanBase=v=>{v=String(v||'').trim().split('#')[0];if(!v)return'';if(!/^https?:\/\//i.test(v))v='https://'+v.replace(/^\/+/,'');try{const u=new URL(v);return /\./.test(u.hostname)||u.hostname==='localhost'?u.href:''}catch(e){return''}};
 const base=()=>cleanBase(S.base)||defBase();
-const link=p=>base()+'#'+enc({g:p.name,t:P(S.pairs[p.id]).name,b:S.budget,d:S.date});
+const link=p=>base()+'#'+enc({g:p.name,t:P(S.pairs[p.id]).name,b:S.budget,d:S.date,c:S.code,n:S.drawNo,ts:S.drawTs});
 const msgTxt=p=>`Salut ${p.name} ! Voici ton lien secret pour le Secret Santa du CFP02 :\n\n${link(p)}\n\nOuvre-le quand tu veux pour découvrir à qui tu offres un cadeau. Ne le partage avec personne !`;
 function renderLinks(){S.sent=S.sent||{};$('#base').value=base();
+  $('#lcert').innerHTML=S.code?certHTML(S.drawNo,S.drawTs,S.code)+'<button class="btn gold" id="replay">Rejouer le mélange sur grand écran</button>':'';
   const sent=S.players.filter(p=>S.sent[p.id]).length;
   $('#linfo').innerHTML=(S.budget?`<span>Budget : ${esc(S.budget)} €</span>`:'')+(S.date?`<span>Échange : ${esc(fmtDate(S.date))}</span>`:'')+`<span>${sent} / ${S.players.length} liens copiés</span>`;
   $('#llist').innerHTML=S.players.map(p=>`<div class="msg">${av(p,40)}<div><b>${esc(p.name)}</b>${S.sent[p.id]?'<span style="color:#8ff0c0">Lien copié</span>':'<span style="color:var(--mute)">Pas encore envoyé</span>'}</div><button class="btn gold sm" data-copy="msg" data-id="${p.id}">Copier le message</button><button class="btn ghost sm" data-copy="url" data-id="${p.id}">Lien seul</button></div>`).join('')}
@@ -321,7 +378,8 @@ $('#llist').onclick=e=>{const b=e.target.closest('[data-copy]');if(!b)return;con
 
 /* ---------- player (opened from a secret link) ---------- */
 let ME=null;const meCol=()=>COLORS[[...ME.g].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
-function renderPlayer(){$('#hi').textContent=`Salut ${ME.g} !`;$('#pinfo').innerHTML=(ME.b?`<span>Budget : ${esc(ME.b)} €</span>`:'')+(ME.d?`<span>Échange : ${esc(fmtDate(ME.d))}</span>`:'');$('#pgift').innerHTML=gift(meCol())}
+$('#lcert').onclick=e=>{if(e.target.id==='replay')bigShow(false)};
+function renderPlayer(){$('#pcert').innerHTML=ME.c?certHTML(ME.n,ME.ts,ME.c)+'<p class="hint">Compare ce code avec les autres joueurs : s\'il est identique pour tout le monde, personne n\'a refait le tirage en douce.</p>':'';$('#hi').textContent=`Salut ${ME.g} !`;$('#pinfo').innerHTML=(ME.b?`<span>Budget : ${esc(ME.b)} €</span>`:'')+(ME.d?`<span>Échange : ${esc(fmtDate(ME.d))}</span>`:'');$('#pgift').innerHTML=gift(meCol())}
 $('#popen').onclick=()=>unwrap(ME.g,meCol(),()=>reveal(ME.g,ME.t,ME.b,ME.d,false));
 
 /* ---------- photo gallery + rotating mascot ---------- */
@@ -334,9 +392,42 @@ $('#strip').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')page(-1);if(e.
 let phI=0;PHOTOS.forEach(s=>{const im=new Image();im.src=s});
 if(!reduce)setInterval(()=>{phI=(phI+1)%PHOTOS.length;document.querySelectorAll('.santa img').forEach(im=>{im.style.opacity=0;setTimeout(()=>{im.src=PHOTOS[phI];im.style.opacity=1},450)})},4000);
 
+/* ---------- cinematic story when a player opens their secret link ---------- */
+const cine=$('#cine');let cTimer=0,cIdx=-1,cScenes=[],typing=null;
+function story(){const o=ME,ph=PHOTOS.slice().sort(()=>Math.random()-.5);
+  cScenes=[{t:'Il était une fois, au CFP02…'},
+    {ph:ph[0],t:'Dans un village perdu sous la neige, une troupe de Pères Noël préparait la mission la plus secrète de l\'année.'},
+    {mont:ph.slice(1,6),t:'Ils étaient tous là. Chacun avait glissé son nom dans la grande hotte magique.'},
+    {ph:ph[6],t:o.c?`Le grand mélange a eu lieu devant tout le monde. Tirage n°${o.n}, code ${o.c}.`:'Le grand mélange a eu lieu devant tout le monde.'},
+    {ph:ph[7],t:'Les noms ont été secoués, mélangés, ensorcelés… jusqu\'à ce que chaque lutin reçoive sa mission.'},
+    {ph:ph[8],t:`Une seule de ces missions porte ton nom, ${o.g}.`},
+    {ph:ph[9],end:true,t:'Personne d\'autre ne doit la connaître. Es-tu prêt·e ?'}];
+  cIdx=-1;cine.innerHTML=`<div class="cstart"><div class="kicker">Message secret pour</div><h2>${esc(o.g)}</h2><button class="btn gold" id="cgo" style="min-height:60px;font-size:20px;padding:0 34px">Lancer l'histoire</button><button class="btn ghost sm" id="cskip0">Passer l'intro</button></div>`;
+  cine.classList.add('on');$('#cgo').focus()}
+function cNext(){clearTimeout(cTimer);cIdx++;const sc=cScenes[cIdx];if(!sc)return;
+  cine.querySelectorAll('.cbg').forEach(o=>{o.classList.remove('on');setTimeout(()=>o.remove(),1300)});
+  if(sc.ph||sc.mont){const bg=document.createElement('div');bg.className='cbg';
+    bg.innerHTML=sc.ph?`<img src="${sc.ph}" alt="">`:`<div class="mont">${sc.mont.map((src,i)=>`<img src="${src}" alt="" style="--i:${i};--r:${[-12,-5,1,6,12][i]}deg">`).join('')}</div>`;
+    cine.prepend(bg);requestAnimationFrame(()=>requestAnimationFrame(()=>bg.classList.add('on')))}
+  tone([392,440,494,523,587,659,784][cIdx%7],1.4,0,.07,'sine');tone([196,220,247,262,294,330,392][cIdx%7],1.6,.05,.05,'sine');
+  type(sc.t,()=>{if(sc.end){$('#cskip')?.remove();$('.chint')?.remove();$('#ctext').insertAdjacentHTML('beforeend','<div style="margin-top:22px"><button class="btn gold" id="cmission" style="min-height:60px;font-size:20px;padding:0 34px">Découvrir ma mission</button></div>');$('#cmission').focus()}
+    else cTimer=setTimeout(cNext,sc.mont?3400:2600)})}
+function type(txt,done){const el=$('#ctext');clearInterval(typing);el.textContent='';let i=0;
+  if(reduce){el.textContent=txt;return done()}
+  typing=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i%3===0)tone(1400,.02,0,.015,'square');if(i>=txt.length){clearInterval(typing);typing=null;done()}},34)}
+function endStory(){clearTimeout(cTimer);clearInterval(typing);typing=null;cIdx=-1;cine.classList.remove('on');cine.innerHTML=''}
+cine.addEventListener('click',e=>{const id=e.target.id;
+  if(id==='cskip'||id==='cskip0')return endStory();
+  if(id==='cgo'){cine.innerHTML='<div class="ctext" id="ctext"></div><button class="btn ghost sm cskip" id="cskip">Passer</button><div class="chint">Touche l\'écran pour avancer</div>';return cNext()}
+  if(id==='cmission'){endStory();return $('#popen').click()}
+  const sc=cScenes[cIdx];if(cIdx<0||!sc||sc.end)return;
+  if(typing){clearInterval(typing);typing=null;$('#ctext').textContent=sc.t;cTimer=setTimeout(cNext,2600)}else cNext()});
+addEventListener('keydown',e=>{if(cine.classList.contains('on')&&e.key==='Escape')endStory()});
+$('#pstory').onclick=()=>story();
+
 /* ---------- organiser tools ---------- */
 const confirmBox=(title,text,ok,fn)=>{modal(`<h2>${title}</h2><p>${text}</p><div class="row"><button class="btn ghost" data-x>Annuler</button><button class="btn" id="ok">${ok}</button></div>`);$('#ok').onclick=fn};
-const OLD='Attention : les liens déjà envoyés afficheront toujours l\'ancien tirage. Il faudra renvoyer les nouveaux liens à tout le monde.';
+const OLD='Attention : les liens déjà envoyés afficheront toujours l\'ancien tirage. Il faudra renvoyer les nouveaux liens à tout le monde, et le nouveau tirage aura un autre numéro et un autre code, visibles par tous.';
 $('#redraw').onclick=()=>confirmBox('Refaire le tirage ?',OLD,'Nouveau tirage',()=>{S.allDone=false;S.sent={};close();runDraw()});
 $('#edit').onclick=()=>confirmBox('Modifier les joueurs ?','Le tirage actuel sera annulé. '+OLD,'Modifier',()=>{S.pairs=null;S.opened={};S.sent={};S.allDone=false;save();close();show('setup')});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});
@@ -347,7 +438,7 @@ function modal(h){$('#modal').outerHTML=`<div class="panel modal" id="modal">${h
 function close(){$('#ov').classList.remove('on');if(CUR==='lobby')renderLobby()}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on')&&!$('#roll'))close()});
 function show(s){CUR=s;for(const m of ['setup','lobby','links','player'])$('#'+m).hidden=m!==s;$('#meter').hidden=s!=='lobby';({setup:renderSetup,lobby:renderLobby,links:renderLinks,player:renderPlayer})[s]();scrollTo(0,0)}
-function route(){const h=location.hash.slice(1);ME=h?dec(h):null;if(ME)return show('player');
+function route(){const h=location.hash.slice(1);$('#ov').classList.remove('on');$('#show').classList.remove('on');endStory();ME=h?dec(h):null;if(ME){show('player');return story()}
   show(S.pairs&&S.players.length&&S.players.every(p=>S.pairs[p.id])?'links':'setup');
   if(h.startsWith('g'))$('#err').textContent='Ce lien secret est incomplet. Recopie-le en entier depuis le message reçu.'}
 addEventListener('hashchange',route);

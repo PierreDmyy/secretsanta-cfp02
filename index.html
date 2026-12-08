@@ -99,6 +99,16 @@ label{font-weight:900;font-size:14px;color:var(--mute);display:block;margin:0 0 
 .msg{background:#0d1840;border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .msg div{flex:1 1 220px;font-size:14px}
 .msg b{display:block;font-size:16px}
+.troupe{margin-top:48px}
+.thead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:10px}
+.thead p{margin:6px 0 0;color:var(--mute)}
+.thead .nav{display:flex;gap:8px;flex:none}.thead .nav .btn{width:48px;font-size:26px;padding:0}
+.strip{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 8px 30px;scrollbar-width:thin}
+.pol{flex:0 0 clamp(150px,21vw,200px);scroll-snap-align:start;background:#fff;padding:8px 8px 28px;border:0;border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.5);transform:rotate(var(--r));transition:transform .2s;cursor:zoom-in}
+.pol:hover,.pol:focus-visible{transform:rotate(0) scale(1.05)}
+.pol img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 15%;border-radius:3px;background:#ddd}
+.santa img{transition:opacity .45s}
+.lb{display:block;max-width:100%;max-height:68vh;margin:0 auto;border-radius:14px;border:4px solid var(--gold)}
 @media(max-width:700px){.setup{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr)}.hero .santa{justify-self:center;width:min(200px,55vw);margin:6px 0 18px}.lobbyhead>.santa{display:none}.hud{padding-bottom:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -174,6 +184,11 @@ label{font-weight:900;font-size:14px;color:var(--mute);display:block;margin:0 0 
     <figure class="santa"><img src="img/santa.jpg" alt="Le Père Noël du CFP02, cloche à la main, tire la langue dans la neige"><figcaption>Ho ho ho ! Prêt à découvrir ton tirage ?</figcaption></figure></div>
     <p class="err" id="perr" role="alert"></p>
   </main>
+  <section class="troupe" aria-label="Galerie photo">
+    <div class="thead"><div><h2>La troupe des Pères Noël</h2><p>Les lutins du CFP02 en tenue de fête. Touche une photo pour l'agrandir.</p></div>
+      <div class="nav"><button class="btn ghost sm" id="gprev" aria-label="Photos précédentes">‹</button><button class="btn ghost sm" id="gnext" aria-label="Photos suivantes">›</button></div></div>
+    <div class="strip" id="strip" tabindex="0" aria-label="Photos, faire défiler horizontalement"></div>
+  </section>
 </div>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true"><div class="panel modal" id="modal"></div></div>
@@ -276,7 +291,7 @@ function unwrap(name,c,then){
 function reveal(g,t,b,d,shared){
   modal(`<div class="kicker">${esc(g)}, tu offres un cadeau à…</div><div class="target disp">${esc(t)}</div>
   <div class="info" style="justify-content:center">${b?`<span>Budget : ${esc(b)} €</span>`:''}${d?`<span>${esc(fmtDate(d))}</span>`:''}</div>
-  <img class="mini" src="img/santa.jpg" alt="" style="margin-top:18px"><p style="margin-top:4px">${shared?'Garde le secret ! Mémorise bien ce prénom, puis cache l\'écran avant de passer la main.':'Garde le secret ! Tu peux rouvrir ton lien quand tu veux pour revoir ce prénom.'}</p>
+  <img class="mini" src="${PHOTOS[Math.floor(Math.random()*PHOTOS.length)]}" alt="" style="margin-top:18px"><p style="margin-top:4px">${shared?'Garde le secret ! Mémorise bien ce prénom, puis cache l\'écran avant de passer la main.':'Garde le secret ! Tu peux rouvrir ton lien quand tu veux pour revoir ce prénom.'}</p>
   <div class="row"><button class="btn green" data-x>${shared?'J\'ai mémorisé, cacher':'Compris, chut !'}</button></div>`);
   $('[data-x]').focus()}
 
@@ -308,6 +323,16 @@ $('#llist').onclick=e=>{const b=e.target.closest('[data-copy]');if(!b)return;con
 let ME=null;const meCol=()=>COLORS[[...ME.g].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
 function renderPlayer(){$('#hi').textContent=`Salut ${ME.g} !`;$('#pinfo').innerHTML=(ME.b?`<span>Budget : ${esc(ME.b)} €</span>`:'')+(ME.d?`<span>Échange : ${esc(fmtDate(ME.d))}</span>`:'');$('#pgift').innerHTML=gift(meCol())}
 $('#popen').onclick=()=>unwrap(ME.g,meCol(),()=>reveal(ME.g,ME.t,ME.b,ME.d,false));
+
+/* ---------- photo gallery + rotating mascot ---------- */
+const PHOTOS=['img/santa.jpg',...Array.from({length:9},(_,i)=>`img/lutin${i+1}.jpg`)];
+$('#strip').innerHTML=PHOTOS.map((src,i)=>`<button class="pol" data-ph="${i}" style="--r:${[-3,2.5,-1.5,3,-2.5,1.5][i%6]}deg" aria-label="Agrandir la photo ${i+1}"><img src="${src}" alt="Membre du CFP02 déguisé en Père Noël" loading="lazy"></button>`).join('');
+$('#strip').onclick=e=>{const b=e.target.closest('[data-ph]');if(b){blip();modal(`<img class="lb" src="${PHOTOS[+b.dataset.ph]}" alt="Membre du CFP02 déguisé en Père Noël"><div class="row"><button class="btn green" data-x>Fermer</button></div>`)}};
+const page=d=>{const st=$('#strip');st.scrollBy({left:d*st.clientWidth*.8,behavior:reduce?'auto':'smooth'})};
+$('#gprev').onclick=()=>page(-1);$('#gnext').onclick=()=>page(1);
+$('#strip').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')page(-1);if(e.key==='ArrowRight')page(1)});
+let phI=0;PHOTOS.forEach(s=>{const im=new Image();im.src=s});
+if(!reduce)setInterval(()=>{phI=(phI+1)%PHOTOS.length;document.querySelectorAll('.santa img').forEach(im=>{im.style.opacity=0;setTimeout(()=>{im.src=PHOTOS[phI];im.style.opacity=1},450)})},4000);
 
 /* ---------- organiser tools ---------- */
 const confirmBox=(title,text,ok,fn)=>{modal(`<h2>${title}</h2><p>${text}</p><div class="row"><button class="btn ghost" data-x>Annuler</button><button class="btn" id="ok">${ok}</button></div>`);$('#ok').onclick=fn};
